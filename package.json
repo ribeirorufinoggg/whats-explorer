@@ -1,0 +1,19 @@
+{
+  "name": "whats-exporter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Exporta contatos (nome/telefone) de grupos do WhatsApp para CSV",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "qrcode": "^1.5.3",
+    "whatsapp-web.js": "^1.34.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <title>Exportador de contatos de grupos do WhatsApp</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #25D366;
+      --primary-dark: #128C7E;
+      --secondary: #5458F7;
+      --dark: #1E1E2D;
+      --gray-dark: #2D2D3A;
+      --gray: #6C757D;
+      --gray-light: #F8F9FA;
+      --light: #FFFFFF;
+      --border: #E4E6EF;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --radius: 12px;
+      --transition: all 0.3s ease;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background-color: #F5F8FF;
+      color: var(--dark);
+      line-height: 1.6;
+      padding: 0;
+      margin: 0;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding: 30px 20px;
+      background: linear-gradient(120deg, var(--primary-dark), var(--primary));
+      color: white;
+      border-radius: 0 0 var(--radius) var(--radius);
+      box-shadow: var(--shadow);
+    }
+    
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    
+    .subtitle {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    .card {
+      background: var(--light);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 24px;
+      transition: var(--transition);
+      border: 1px solid var(--border);
+    }
+    
+    .card:hover {
+      box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    
+    .card-icon {
+      background: rgba(37, 211, 102, 0.1);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 16px;
+      color: var(--primary);
+      font-size: 1.5rem;
+    }
+    
+    .card-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--dark);
+    }
+    
+    .card-body {
+      color: var(--gray);
+    }
+    
+    .qr-container {
+      text-align: center;
+      padding: 20px 0;
+    }
+    
+    #qr {
+      max-width: 280px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      margin: 0 auto;
+      display: block;
+      border: 8px solid white;
+    }
+    
+    .status-connected {
+      display: flex;
+      align-items: center;
+      background: rgba(37, 211, 102, 0.1);
+      color: var(--primary-dark);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-top: 16px;
+      font-weight: 500;
+    }
+    
+    .status-icon {
+      margin-right: 10px;
+      font-size: 1.2rem;
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: var(--transition);
+      cursor: pointer;
+      border: none;
+      font-size: 0.95rem;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+    
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    
+    .btn-outline:hover {
+      background: rgba(37, 211, 102, 0.1);
+    }
+    
+    .btn i {
+      margin-right: 8px;
+    }
+    
+    .group-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .group-item:last-child {
+      border-bottom: none;
+    }
+    
+    .group-info {
+      flex: 1;
+    }
+    
+    .group-name {
+      font-weight: 500;
+      color: var(--dark);
+      margin-bottom: 4px;
+    }
+    
+    .group-id {
+      font-size: 0.85rem;
+      color: var(--gray);
+    }
+    
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(37, 211, 102, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--primary);
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--gray);
+    }
+    
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      color: var(--border);
+    }
+    
+    footer {
+      text-align: center;
+      padding: 30px 0;
+      color: var(--gray);
+      font-size: 0.9rem;
+      margin-top: 40px;
+    }
+    
+    @media (max-width: 768px) {
+      .group-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .group-action {
+        margin-top: 12px;
+        align-self: flex-end;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Exportador de contatos de grupos do WhatsApp</h1>
+      <p class="subtitle">Exporte facilmente os contatos dos seus grupos do WhatsApp para um arquivo CSV</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="auth" class="card">
+      <div class="card-header">
+        <div class="card-icon">
+          <i class="fas fa-qrcode"></i>
+        </div>
+        <h2 class="card-title">Autenticação</h2>
+      </div>
+      <div class="card-body">
+        <div id="auth-content"></div>
+      </div>
+    </div>
+
+    <div id="groups"></div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>&copy; Projeto Open Source</p>
+    </div>
+  </footer>
+
+  <script>
+    const authEl = document.getElementById('auth-content');
+    const groupsEl = document.getElementById('groups');
+
+    async function getJSON(url){
+      const r = await fetch(url);
+      if (r.status === 204) return null;
+      return r.json();
+    }
+
+    async function render() {
+      const status = await getJSON('/api/status');
+      if (!status || !status.ready) {
+        const qr = await getJSON('/api/qr');
+        authEl.innerHTML = `
+          <p>Para exportar contatos dos seus grupos, primeiro conecte sua conta do WhatsApp.</p>
+          <p class="muted">Abra o WhatsApp > Aparelhos conectados > Conectar um aparelho</p>
+          <div class="qr-container">
+            ${qr?.dataUrl ? `<img id="qr" src="${qr.dataUrl}" alt="QR Code para autenticação" />` : `<div class="loading"></div><p>Gerando QR Code...</p>`}
+          </div>
+          <p class="muted">Após escanear o QR code, esta página será atualizada automaticamente.</p>
+        `;
+        groupsEl.innerHTML = '';
+        setTimeout(render, 2000);
+        return;
+      }
+
+      authEl.innerHTML = `
+        <div class="status-connected">
+          <i class="fas fa-check-circle status-icon"></i>
+          <span>Conectado com sucesso!</span>
+        </div>
+      `;
+      
+      const groups = await getJSON('/api/groups');
+      if (!groups?.length) {
+        groupsEl.innerHTML = `
+          <div class="card">
+            <div class="empty-state">
+              <i class="fas fa-users"></i>
+              <h3>Nenhum grupo encontrado</h3>
+              <p>Você não participa de nenhum grupo ou os grupos não puderam ser carregados.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      groupsEl.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <i class="fas fa-users"></i>
+            </div>
+            <h2 class="card-title">Seus grupos</h2>
+          </div>
+          <div class="card-body">
+            <p>Selecione um grupo para exportar os contatos dos participantes:</p>
+            <div class="groups-list">
+              ${groups.map(g => `
+                <div class="group-item">
+                  <div class="group-info">
+                    <div class="group-name">${g.name}</div>
+                    <div class="group-id">${g.id}</div>
+                  </div>
+                  <div class="group-action">
+                    <a class="btn btn-primary" href="/api/groups/${encodeURIComponent(g.id)}/export">
+                      <i class="fas fa-download"></i> Exportar CSV
+                    </a>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
